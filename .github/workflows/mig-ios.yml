@@ -1,0 +1,24 @@
+name: Mig iPhone IPA
+on:
+  push:
+    branches: [mig-ios]
+    paths: ['Mig/build.sh', 'Mig/*.swift', 'Mig/Info.plist']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: Mig
+      - run: bash Mig/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: Mig.ipa
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
