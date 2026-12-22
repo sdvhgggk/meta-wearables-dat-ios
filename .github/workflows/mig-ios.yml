@@ -11,7 +11,7 @@ jobs:
     runs-on: macos-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout: Mig
@@ -22,3 +22,6 @@ jobs:
           archive: false
           if-no-files-found: error
           retention-days: 30
+      - name: Launch simulator build
+        run: bash Mig/smoke.sh
+        timeout-minutes: 5

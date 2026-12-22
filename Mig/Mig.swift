@@ -223,7 +223,7 @@ final class Camera: NSObject, ObservableObject, AVCapturePhotoCaptureDelegate {
                 DispatchQueue.main.async { self.busy = false; self.issue = "Камера не готова" }
                 return
             }
-            if c.isVideoOrientationSupported { c.videoOrientation = .portrait }
+            if c.isVideoRotationAngleSupported(90) { c.videoRotationAngle = 90 }
             if c.isVideoMirroringSupported {
                 c.automaticallyAdjustsVideoMirroring = false
                 c.isVideoMirrored = (self.capture.inputs.first as? AVCaptureDeviceInput)?.device.position == .front
@@ -299,6 +299,7 @@ struct Editor: View {
     @State private var tone = 0
     @State private var seconds = 5
     @State private var export: Draft?
+    @State private var findFriend = false
     @FocusState private var typing: Bool
     var image: UIImage { filtered ?? original }
     let names = ["Чисто","Хром","Нуар","Дымка","Ретро"]
@@ -362,14 +363,14 @@ struct Editor: View {
                             Label(p.displayName, systemImage: "paperplane.fill").lineLimit(1).frame(maxWidth: .infinity).padding(15).background(lime, in: Capsule()).foregroundStyle(ink)
                         }
                     } else {
-                        Button { export = Draft(image: render()) } label: {
-                            Label("Поделиться", systemImage: "arrow.up.right").frame(maxWidth: .infinity).padding(15).background(lime, in: Capsule()).foregroundStyle(ink)
+                        Button { circle.discover(false); findFriend = true } label: {
+                            Label("Найти друга", systemImage: "person.badge.plus").frame(maxWidth: .infinity).padding(15).background(lime, in: Capsule()).foregroundStyle(ink)
                         }
                     }
                 }.font(.headline)
-                Text(circle.partner == nil ? "Себе на 24 ч · При экспорте таймер не действует" : "Себе на 24 ч · Другу на один просмотр").font(.caption).foregroundStyle(.secondary)
+                Text("Себе на 24 ч · Только в чате фото исчезнет после просмотра").font(.caption).foregroundStyle(.secondary)
             }
-        }.padding(14).background(ink).sheet(item: $export) { draft in ShareSheet(photo: draft.image) }
+        }.padding(14).background(ink).sheet(isPresented: $findFriend) { Nearby(session: circle.session) }.sheet(item: $export) { draft in ShareSheet(photo: draft.image) }
     }
 }
 

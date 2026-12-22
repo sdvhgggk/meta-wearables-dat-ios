@@ -55,11 +55,17 @@ for n,scale in [(120,2),(180,3)]:
 PY
 xcrun --sdk iphoneos swiftc -swift-version 5 -parse-as-library -O -module-name Mig \
   -target arm64-apple-ios17.0 -sdk "$(xcrun --sdk iphoneos --show-sdk-path)" \
-  -Xlinker -no_adhoc_codesign -Xlinker -rpath -Xlinker /usr/lib/swift \
+  -Xlinker -no_adhoc_codesign \
   "$ROOT"/Mig/*.swift -o "$APP/Mig"
 file "$APP/Mig"
-xcrun lipo -verify_arch arm64 "$APP/Mig"
-xcrun vtool -show-build "$APP/Mig" | grep 'platform IOS'
+xcrun lipo "$APP/Mig" -verify_arch arm64
+xcrun vtool -show-build "$APP/Mig" | grep -E 'platform[[:space:]]+IOS
+test -x "$APP/Mig"
+zip -qry Mig.ipa Payload
+unzip -t Mig.ipa
+shasum -a 256 Mig.ipa
+mv Mig.ipa "$ROOT/Mig.ipa"
+
 test -x "$APP/Mig"
 zip -qry Mig.ipa Payload
 unzip -t Mig.ipa
