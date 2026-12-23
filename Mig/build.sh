@@ -63,6 +63,17 @@ xcrun vtool -show-build "$APP/Mig" | grep -E 'platform[[:space:]]+IOS
 test -x "$APP/Mig"
 zip -qry Mig.ipa Payload
 unzip -t Mig.ipa
+python3 - <<'PY'
+import plistlib, zipfile
+with zipfile.ZipFile('Mig.ipa') as f:
+    p = 'Payload/Mig.app/'
+    info = plistlib.loads(f.read(p+'Info.plist'))
+    assert info['CFBundleIdentifier'] == 'app.mig.nearbycam'
+    assert f.getinfo(p+info['CFBundleExecutable']).external_attr >> 16 & 0o111
+    assert all(p+'Icon60@%dx.png'%n in f.namelist() for n in [2,3])
+    assert not any(i.endswith(('.mobileprovision','.p12')) for i in f.namelist())
+    print('IPA layout OK')
+PY
 shasum -a 256 Mig.ipa
 mv Mig.ipa "$ROOT/Mig.ipa"
 

@@ -2,13 +2,13 @@ name: Mig iPhone IPA
 on:
   push:
     branches: [mig-ios]
-    paths: ['Mig/build.sh', 'Mig/*.swift', 'Mig/Info.plist']
+    paths: ['Mig/build.sh', 'Mig/*.swift', 'Mig/smoke.sh', '.github/workflows/mig-ios.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
