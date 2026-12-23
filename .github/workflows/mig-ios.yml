@@ -8,14 +8,15 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
           sparse-checkout: Mig
-      - run: bash Mig/build.sh
+      - name: Compile arm64 iPhone binary and check the IPA
+        run: bash Mig/build.sh
       - uses: actions/upload-artifact@v7
         with:
           path: Mig.ipa
