@@ -8,13 +8,18 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-26-intel
+    runs-on: macos-26
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-          sparse-checkout: Mig
+      - name: Fetch only the three Mig files at this revision
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p Mig
+          for file in Mig.swift build.sh smoke.sh; do
+            curl --fail --silent --show-error --retry 3 --max-time 25 \
+              "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/Mig/$file" -o "Mig/$file"
+          done
       - name: Compile arm64 iPhone binary and check the IPA
         run: bash -n Mig/build.sh && bash Mig/build.sh && test -s Mig.ipa
       - uses: actions/upload-artifact@v7
