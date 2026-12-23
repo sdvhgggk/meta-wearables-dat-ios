@@ -59,7 +59,7 @@ xcrun --sdk iphoneos swiftc -swift-version 5 -parse-as-library -O -module-name M
   "$ROOT"/Mig/*.swift -o "$APP/Mig"
 file "$APP/Mig"
 xcrun lipo "$APP/Mig" -verify_arch arm64
-xcrun vtool -show-build "$APP/Mig" | grep -E 'platform[[:space:]]+IOS
+xcrun vtool -show-build "$APP/Mig" | grep -E 'platform[[:space:]]+IOS([[:space:]]|$)'
 test -x "$APP/Mig"
 zip -qry Mig.ipa Payload
 unzip -t Mig.ipa
@@ -74,11 +74,5 @@ with zipfile.ZipFile('Mig.ipa') as f:
     assert not any(i.endswith(('.mobileprovision','.p12')) for i in f.namelist())
     print('IPA layout OK')
 PY
-shasum -a 256 Mig.ipa
-mv Mig.ipa "$ROOT/Mig.ipa"
-
-test -x "$APP/Mig"
-zip -qry Mig.ipa Payload
-unzip -t Mig.ipa
 shasum -a 256 Mig.ipa
 mv Mig.ipa "$ROOT/Mig.ipa"
