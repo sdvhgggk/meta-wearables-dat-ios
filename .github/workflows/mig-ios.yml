@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 12
     steps:
       - name: Fetch only the three Mig files at this revision
